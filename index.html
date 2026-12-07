@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Bagvalingo — Багвалинский язык</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+
+  :root {
+    --bg: #ffffff;
+    --bg-sub: #f7f7f7;
+    --text: #3c3c3c;
+    --text-muted: #777777;
+    --border: #e5e5e5;
+    --border-dark: #cecece;
+
+    --green: #58cc02;
+    --green-shadow: #58a700;
+    --green-bg: #d7ffb8;
+    --green-text: #58a700;
+
+    --red: #ff4b4b;
+    --red-shadow: #ea2b2b;
+    --red-bg: #ffdfe0;
+
+    --blue: #1cb0f6;
+    --blue-shadow: #1899d6;
+    --blue-bg: #ddf4ff;
+
+    --gold: #ffc800;
+    --gold-shadow: #e5b400;
+
+    --disabled-bg: #e5e5e5;
+    --disabled-text: #afafaf;
+    --disabled-shadow: #cecece;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--bg-sub);
+    color: var(--text);
+    font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 520px;
+    height: 100dvh;
+    margin: 0 auto;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.05);
+  }
+
+  /* 3D Push Buttons */
+  .btn-3d {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    border-bottom-width: 5px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
+    outline: none;
+  }
+
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+  }
+
+  .btn-3d:disabled {
+    background-color: var(--disabled-bg);
+    color: var(--disabled-text);
+    border-color: var(--disabled-bg);
+    border-bottom-color: var(--disabled-shadow);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-green {
+    background-color: var(--green);
+    color: #ffffff;
+    border-color: var(--green);
+    border-bottom-color: var(--green-shadow);
+  }
+
+  .btn-red {
+    background-color: var(--red);
+    color: #ffffff;
+    border-color: var(--red);
+    border-bottom-color: var(--red-shadow);
+  }
+
+  .btn-blue {
+    background-color: var(--blue);
+    color: #ffffff;
+    border-color: var(--blue);
+    border-bottom-color: var(--blue-shadow);
+  }
+
+  .btn-white {
+    background-color: #ffffff;
+    color: var(--text);
+    border-color: var(--border);
+    border-bottom-color: var(--border-dark);
+  }
+
+  .btn-white.selected {
+    background-color: var(--blue-bg);
+    color: var(--blue-shadow);
+    border-color: var(--blue);
+    border-bottom-color: var(--blue-shadow);
+  }
+
+  .btn-white.correct-choice {
+    background-color: var(--green-bg);
+    color: var(--green-text);
+    border-color: var(--green);
+    border-bottom-color: var(--green-shadow);
+  }
+
+  .btn-white.wrong-choice {
+    background-color: var(--red-bg);
+    color: var(--red);
+    border-color: var(--red);
+    border-bottom-color: var(--red-shadow);
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* Top Bar (Map) */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--green);
+    letter-spacing: -0.3px;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--bg-sub);
+    border: 2px solid var(--border);
+  }
+
+  .stat-streak {
+    color: #ff9600;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: transform 0.08s ease;
+  }
+
+  .icon-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  /* Map Path Container */
+  .map-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    background-image: radial-gradient(var(--border) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+  }
+
+  .unit-banner {
+    width: 100%;
+    background: var(--green);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 16px 18px;
+    border-bottom: 5px solid var(--green-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .unit-banner h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 900;
+  }
+
+  .unit-banner p {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.94;
+  }
+
+  .path-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    padding: 8px 0 20px;
+  }
+
+  .node-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 100%;
+  }
+
+  .node-wrapper:nth-child(odd) .lesson-node-btn {
+    transform: translateX(-22px);
+  }
+  .node-wrapper:nth-child(odd) .lesson-node-btn:active {
+    transform: translateX(-22px) translateY(4px);
+  }
+
+  .node-wrapper:nth-child(even) .lesson-node-btn {
+    transform: translateX(22px);
+  }
+  .node-wrapper:nth-child(even) .lesson-node-btn:active {
+    transform: translateX(22px) translateY(4px);
+  }
+
+  .node-wrapper:nth-child(3n) .lesson-node-btn {
+    transform: translateX(0);
+  }
+  .node-wrapper:nth-child(3n) .lesson-node-btn:active {
+    transform: translateY(4px);
+  }
+
+  .lesson-node-btn {
+    width: 78px;
+    height: 74px;
+    border-radius: 50%;
+    border: none;
+    border-bottom: 7px solid var(--green-shadow);
+    background: var(--green);
+    color: #ffffff;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  .lesson-node-btn::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    width: 22px;
+    height: 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.35);
+    transform: rotate(-25deg);
+  }
+
+  .lesson-node-btn:active {
+    border-bottom-width: 3px;
+  }
+
+  .lesson-node-btn.completed {
+    background: var(--gold);
+    border-bottom-color: var(--gold-shadow);
+  }
+
+  .lesson-node-btn.open {
+    background: var(--blue);
+    border-bottom-color: var(--blue-shadow);
+  }
+
+  .node-float-tag {
+    position: absolute;
+    top: -14px;
+    background: #ffffff;
+    color: var(--green-text);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    animation: bounceTag 1.8s infinite ease-in-out;
+    white-space: nowrap;
+  }
+
+  @keyframes bounceTag {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .node-label {
+    margin-top: 10px;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    text-align: center;
+    max-width: 250px;
+  }
+
+  .node-title {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .node-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Lesson Screen */
+  .lesson-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 6px;
+    line-height: 1;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 16px;
+    background: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    border-radius: 12px;
+    transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+  }
+
+  .hearts-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--red);
+  }
+
+  .lesson-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .task-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+
+  .task-prompt {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.25;
+    margin: 0 0 18px;
+    color: var(--text);
+  }
+
+  /* Intro Card */
+  .intro-card {
+    margin: auto 0;
+    background: #ffffff;
+    border: 3px solid var(--border);
+    border-bottom-width: 6px;
+    border-radius: 22px;
+    padding: 24px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .intro-word {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+
+  .intro-trans {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue-shadow);
+    background: var(--blue-bg);
+    padding: 4px 12px;
+    border-radius: 10px;
+  }
+
+  .intro-divider {
+    width: 60%;
+    height: 2px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .intro-meaning {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green-text);
+  }
+
+  .intro-note {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--bg-sub);
+    padding: 5px 12px;
+    border-radius: 8px;
+  }
+
+  .audio-pill {
+    margin-top: 2px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  /* Multiple Choice */
+  .question-card {
+    background: var(--bg-sub);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .question-main-text {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .question-sub-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-transform: none;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 15px 18px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .option-index {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .option-btn.selected .option-index {
+    border-color: var(--blue);
+    color: var(--blue-shadow);
+  }
+
+  /* Tile Assembly */
+  .tile-answer-zone {
+    min-height: 76px;
+    border-top: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    padding: 12px 4px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 54px,
+      var(--border) 54px,
+      var(--border) 56px
+    );
+  }
+
+  .tile-placeholder {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0.7;
+  }
+
+  .tile-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding: 8px 0;
+  }
+
+  .word-tile {
+    text-transform: none;
+    padding: 11px 16px;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 14px;
+  }
+
+  .word-tile.used {
+    background: var(--border);
+    color: transparent;
+    border-color: var(--border);
+    border-bottom-color: var(--border);
+    pointer-events: none;
+  }
+
+  /* Bottom Footer & Feedback Drawer */
+  .lesson-footer {
+    border-top: 2px solid var(--border);
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .lesson-footer .btn-3d {
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+  }
+
+  .feedback-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .feedback-sheet.visible {
+    transform: translateY(0);
+  }
+
+  .feedback-sheet.is-correct {
+    background: var(--green-bg);
+    color: var(--green-text);
+    border-top: 2px solid var(--green);
+  }
+
+  .feedback-sheet.is-wrong {
+    background: var(--red-bg);
+    color: var(--red-shadow);
+    border-top: 2px solid var(--red);
+  }
+
+  .feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .feedback-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .feedback-detail {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  /* Summary Screen */
+  .summary-screen {
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .summary-hero {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .trophy-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--gold);
+    border-bottom: 7px solid var(--gold-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    margin-bottom: 6px;
+  }
+
+  .summary-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold-shadow);
+    margin: 0;
+  }
+
+  .summary-subtitle {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .stats-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+    margin: 20px 0;
+  }
+
+  .score-box {
+    border-radius: 18px;
+    border: 3px solid var(--gold);
+    background: #fffdf2;
+    overflow: hidden;
+  }
+
+  .score-box.green-box {
+    border-color: var(--green);
+    background: #f5ffeb;
+  }
+
+  .score-box-top {
+    background: var(--gold);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 6px;
+    text-transform: uppercase;
+  }
+
+  .score-box.green-box .score-box-top {
+    background: var(--green);
+  }
+
+  .score-box-val {
+    padding: 16px 10px;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  /* Modals (Settings, Reset, First-time Dialect Picker) */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    border-radius: 22px;
+    border: 3px solid var(--border);
+    padding: 22px 18px;
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .modal-card h3 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .modal-card p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .dialect-choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .dialect-choice-btn {
+    width: 100%;
+    text-transform: none;
+    justify-content: space-between;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .dialect-tag-badge {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 9px;
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .dialect-choice-btn.selected .dialect-tag-badge {
+    background: #ffffff;
+    color: var(--blue-shadow);
+    border-color: var(--blue);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-actions .btn-3d {
+    flex: 1;
+    padding: 12px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HOME / MAP SCREEN -->
+  <section id="screen-map" class="screen active">
+    <header class="top-bar">
+      <div class="brand">
+        <span>🦉 Bagvalingo</span>
+      </div>
+      <div class="top-controls">
+        <div class="stat-pill stat-streak" title="Серия дней">
+          <span>🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+        <button id="btn-sound-toggle" class="icon-btn" title="Звук">🔊</button>
+        <button id="btn-settings-open" class="icon-btn" title="Настройки">⚙️</button>
+        <button id="btn-reset-open" class="icon-btn" title="Сбросить прогресс">🗑️</button>
+      </div>
+    </header>
+
+    <div class="map-scroll">
+      <div class="unit-banner">
+        <div>
+          <h2>Раздел 1: Основы речи</h2>
+          <p id="unit-subline">Говор: хуштадинский • Пройдено: 0 из 3</p>
+        </div>
+        <div style="font-size: 32px;">🏔️</div>
+      </div>
+
+      <div id="path-container" class="path-list"></div>
+    </div>
+  </section>
+
+  <!-- LESSON SCREEN -->
+  <section id="screen-lesson" class="screen">
+    <header class="lesson-header">
+      <button id="btn-exit-lesson" class="close-btn" aria-label="Выйти">✕</button>
+      <div class="progress-track">
+        <div id="lesson-progress-bar" class="progress-fill"></div>
+      </div>
+      <div class="hearts-box">
+        <span>❤️</span>
+        <span id="lesson-hearts">5</span>
+      </div>
+    </header>
+
+    <main id="lesson-body" class="lesson-body"></main>
+
+    <footer class="lesson-footer">
+      <button id="btn-primary-action" class="btn-3d btn-green" disabled>Проверить</button>
+
+      <div id="feedback-sheet" class="feedback-sheet">
+        <div class="feedback-header">
+          <div id="feedback-icon" class="feedback-icon">✓</div>
+          <div id="feedback-title">Отлично!</div>
+        </div>
+        <div id="feedback-detail" class="feedback-detail"></div>
+        <button id="btn-continue" class="btn-3d btn-green">Продолжить</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- SUMMARY SCREEN -->
+  <section id="screen-summary" class="screen summary-screen">
+    <div class="summary-hero">
+      <div id="summary-trophy" class="trophy-circle">🏆</div>
+      <h1 id="summary-title" class="summary-title">Урок пройден!</h1>
+      <p id="summary-subtitle" class="summary-subtitle">Отличная работа над багвалинским языком</p>
+    </div>
+
+    <div class="stats-cards">
+      <div class="score-box">
+        <div class="score-box-top">Очки опыта</div>
+        <div id="summary-xp" class="score-box-val">+60 XP</div>
+      </div>
+      <div class="score-box green-box">
+        <div class="score-box-top">Точность</div>
+        <div id="summary-acc" class="score-box-val">100%</div>
+      </div>
+    </div>
+
+    <button id="btn-summary-home" class="btn-3d btn-green" style="width: 100%; padding: 16px;">
+      Вернуться на карту
+    </button>
+  </section>
+
+  <!-- SETTINGS MODAL (DIALECT PICKER) -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Настройки</h3>
+      <p>Выберите говор багвалинского языка. Изменить его всегда можно здесь.</p>
+      <div id="settings-dialect-list" class="dialect-choice-list"></div>
+      <div class="modal-actions">
+        <button id="btn-settings-close" class="btn-3d btn-green" style="width: 100%;">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME ONBOARDING MODAL -->
+  <div id="onboarding-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size: 40px; margin-bottom: 6px;">🦉</div>
+      <h3>Выберите говор</h3>
+      <p>С какого говора начнём обучение? Без пометки используется хуштадинское или общее слово.</p>
+      <div id="onboarding-dialect-list" class="dialect-choice-list"></div>
+      <button id="btn-onboarding-confirm" class="btn-3d btn-green" style="width: 100%;">Начать обучение</button>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div id="reset-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Сбросить прогресс?</h3>
+      <p>Все пройденные уроки по текущему говору и серия дней будут удалены.</p>
+      <div class="modal-actions">
+        <button id="btn-reset-cancel" class="btn-3d btn-white">Отмена</button>
+        <button id="btn-reset-confirm" class="btn-3d btn-red">Сбросить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * ГОВОРЫ БАГВАЛИНСКОГО ЯЗЫКА (БЕЗ СКОБОК)
+ * ============================================================================
+ */
+const DIALECTS = [
+  { id: 'khusht', label: 'Хуштадинский', shortTag: 'хушт.', fullName: 'Хуштадинский говор' },
+  { id: 'kvan',   label: 'Кванадинский', shortTag: 'кван.',  fullName: 'Кванадинский говор' },
+  { id: 'tlond',  label: 'Тлондодинский',shortTag: 'тлонд',  fullName: 'Тлондодинский говор' },
+  { id: 'gim',    label: 'Гимерсинский', shortTag: 'гим.',   fullName: 'Гимерсинский говор' }
+];
+
+/**
+ * ============================================================================
+ * БАЗА СЛОВ И УРОКОВ
+ * Базовые поля (word, transcription, tiles) — хуштадинское либо общее слово.
+ * Поле variants хранит формы для кван., тлонд, гим.
+ * ============================================================================
+ */
+const LESSONS = [
+  {
+    id: 'lesson_1',
+    title: 'Приветствия и этикет',
+    icon: '👋',
+    words: [
+      {
+        word: 'АссаламугӀалайкум',
+        transcription: 'ас-са-ла-му-гӀа-лай-кум',
+        translation: 'Здравствуйте',
+        tiles: ['Ас', 'са', 'ла', 'му', 'гӀа', 'лай', 'кум']
+      },
+      {
+        word: 'Баркала',
+        transcription: 'бар-ка-ла',
+        translation: 'Спасибо',
+        tiles: ['Бар', 'ка', 'ла']
+      },
+      {
+        word: 'Багъурва',
+        transcription: 'ба-гъур-ва',
+        translation: 'С возвращением',
+        tiles: ['Ба', 'гъур', 'ва'],
+        variants: {
+          kvan: {
+            word: 'Багъура',
+            transcription: 'ба-гъу-ра',
+            tiles: ['Ба', 'гъу', 'ра']
+          }
+        }
+      },
+      {
+        word: 'Микъ битӀилъала',
+        transcription: 'микъ би-тӀи-лъа-ла',
+        translation: 'Счастливого пути',
+        tiles: ['Микъ', 'би', 'тӀи', 'лъа', 'ла'],
+        variants: {
+          gim: {
+            word: 'Микъ битӀирала',
+            transcription: 'микъ би-тӀи-ра-ла',
+            tiles: ['Микъ', 'би', 'тӀи', 'ра', 'ла']
+          }
+        }
+      },
+      {
+        word: 'Ангьа',
+        transcription: 'ан-гьа',
+        translation: 'Да / Понятно',
+        tiles: ['Ан', 'гьа'],
+        variants: {
+          kvan: {
+            word: 'Ангьа̄',
+            transcription: 'ан-гьа̄',
+            tiles: ['Ан', 'гьа̄']
+          },
+          tlond: {
+            word: 'Энгьа',
+            transcription: 'эн-гьа',
+            tiles: ['Эн', 'гьа']
+          }
+        }
+      },
+      {
+        word: 'Адаб',
+        transcription: 'а-даб',
+        translation: 'Вежливость',
+        tiles: ['А', 'даб']
+      }
+    ]
+  },
+  {
+    id: 'lesson_2',
+    title: 'Еда и напитки',
+    icon: '🍲',
+    words: [
+      {
+        word: 'Лъен',
+        transcription: 'лъен',
+        translation: 'Вода',
+        tiles: ['Лъен'],
+        variants: {
+          tlond: {
+            word: 'Лъини',
+            transcription: 'лъи-ни',
+            tiles: ['Лъи', 'ни']
+          }
+        }
+      },
+      {
+        word: 'Къанар',
+        transcription: 'къа-нар',
+        translation: 'Еда / Пища',
+        tiles: ['Къа', 'нар'],
+        variants: {
+          kvan: {
+            word: 'Къанал',
+            transcription: 'къа-нал',
+            tiles: ['Къа', 'нал']
+          }
+        }
+      },
+      {
+        word: 'Щи',
+        transcription: 'щи',
+        translation: 'Молоко',
+        tiles: ['Щи'],
+        variants: {
+          gim: {
+            word: 'Щив',
+            transcription: 'щив',
+            tiles: ['Щив']
+          }
+        }
+      },
+      {
+        word: 'Рикь',
+        transcription: 'рикь',
+        translation: 'Мясо',
+        tiles: ['Рикь'],
+        variants: {
+          kvan: {
+            word: 'Рикьи',
+            transcription: 'ри-кьи',
+            tiles: ['Ри', 'кьи']
+          }
+        }
+      },
+      {
+        word: 'ГӀеч',
+        transcription: 'гӀеч',
+        translation: 'Яблоко',
+        tiles: ['ГӀеч'],
+        variants: {
+          tlond: {
+            word: 'ГӀечи',
+            transcription: 'гӀе-чи',
+            tiles: ['ГӀе', 'чи']
+          }
+        }
+      },
+      {
+        word: 'Чурпа',
+        transcription: 'чур-па',
+        translation: 'Суп / Бульон',
+        tiles: ['Чур', 'па']
+      }
+    ]
+  },
+  {
+    id: 'lesson_3',
+    title: 'Дом и быт',
+    icon: '🏡',
+    words: [
+      {
+        word: 'Миса',
+        transcription: 'ми-са',
+        translation: 'Дом / Комната',
+        tiles: ['Ми', 'са'],
+        variants: {
+          kvan: {
+            word: 'Миса̄',
+            transcription: 'ми-са̄',
+            tiles: ['Ми', 'са̄']
+          },
+          gim: {
+            word: 'Меса',
+            transcription: 'ме-са',
+            tiles: ['Ме', 'са']
+          }
+        }
+      },
+      {
+        word: 'ГьунсӀ',
+        transcription: 'гьунсӀ',
+        translation: 'Дверь',
+        tiles: ['Гьун', 'сӀ'],
+        variants: {
+          tlond: {
+            word: 'ГьунсӀа',
+            transcription: 'гьун-сӀа',
+            tiles: ['Гьун', 'сӀа']
+          }
+        }
+      },
+      {
+        word: 'Бесун',
+        transcription: 'бе-сун',
+        translation: 'Нож',
+        tiles: ['Бе', 'сун'],
+        variants: {
+          kvan: {
+            word: 'Бесун̄',
+            transcription: 'бе-сун̄',
+            tiles: ['Бе', 'сун̄']
+          },
+          gim: {
+            word: 'Бисун',
+            transcription: 'би-сун',
+            tiles: ['Би', 'сун']
+          }
+        }
+      },
+      {
+        word: 'Бежун',
+        transcription: 'бе-жун',
+        translation: 'Игла',
+        tiles: ['Бе', 'жун'],
+        variants: {
+          tlond: {
+            word: 'Бижун',
+            transcription: 'би-жун',
+            tiles: ['Би', 'жун']
+          }
+        }
+      },
+      {
+        word: 'Хъоча',
+        transcription: 'хъо-ча',
+        translation: 'Книга',
+        tiles: ['Хъо', 'ча']
+      },
+      {
+        word: 'ЦӀай',
+        transcription: 'цӀай',
+        translation: 'Огонь',
+        tiles: ['ЦӀай'],
+        variants: {
+          gim: {
+            word: 'ЦӀайи',
+            transcription: 'цӀа-йи',
+            tiles: ['ЦӀа', 'йи']
+          }
+        }
+      }
+    ]
+  }
+];
+
+function resolveWordForDialect(rawWord, dialectId) {
+  const variant = rawWord.variants && rawWord.variants[dialectId];
+  const dialectMeta = DIALECTS.find(d => d.id === dialectId) || DIALECTS[0];
+
+  if (variant) {
+    return {
+      word: variant.word,
+      transcription: variant.transcription || rawWord.transcription,
+      translation: rawWord.translation,
+      tiles: variant.tiles || null,
+      dialectNote: `${dialectMeta.fullName} • ${dialectMeta.shortTag}`,
+      isSpecific: true
+    };
+  }
+
+  return {
+    word: rawWord.word,
+    transcription: rawWord.transcription,
+    translation: rawWord.translation,
+    tiles: rawWord.tiles || null,
+    dialectNote: dialectId === 'khusht'
+      ? 'Хуштадинский говор • общее слово'
+      : `${dialectMeta.fullName} • общее слово`,
+    isSpecific: false
+  };
+}
+
+/**
+ * ============================================================================
+ * WEB AUDIO API: СИНТЕЗАТОР ЗВУКОВЫХ ЭФФЕКТОВ (БЕЗ MP3)
+ * ============================================================================
+ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playTone(freq, type, startTime, duration, gainVal = 0.14) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.001, startTime);
+    gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+  }
+
+  playClick() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    this.playTone(520, 'sine', this.ctx.currentTime, 0.06, 0.07);
+  }
+
+  playCorrect() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.playTone(523.25, 'triangle', now, 0.18, 0.16);
+    this.playTone(659.25, 'triangle', now + 0.08, 0.28, 0.18);
+    this.playTone(783.99, 'sine', now + 0.14, 0.35, 0.12);
+  }
+
+  playWrong() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.playTone(210, 'sawtooth', now, 0.18, 0.09);
+    this.playTone(165, 'sawtooth', now + 0.14, 0.26, 0.09);
+  }
+
+  playVictory() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 'triangle', now + idx * 0.11, idx === 3 ? 0.55 : 0.22, 0.16);
+    });
+  }
+}
+
+const sfx = new SoundEngine();
+
+function speakWord(text) {
+  sfx.playClick();
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'ru-RU';
+    utter.rate = 0.88;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+/**
+ * ============================================================================
+ * СОСТОЯНИЕ ПРИЛОЖЕНИЯ И LOCALSTORAGE
+ * ============================================================================
+ */
+const STORAGE_KEY = 'bagvalingo_state_v3';
+
+const defaultState = {
+  hasChosenDialect: false,
+  activeDialect: 'khusht',
+  progressByDialect: {
+    khusht: {},
+    kvan: {},
+    tlond: {},
+    gim: {}
+  },
+  streak: 0,
+  lastCompletedDate: null,
+  soundEnabled: true
+};
+
+let appState = loadState();
+let pendingOnboardingDialect = appState.activeDialect || 'khusht';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+    const parsed = JSON.parse(raw);
+    return {
+      ...JSON.parse(JSON.stringify(defaultState)),
+      ...parsed,
+      progressByDialect: {
+        ...defaultState.progressByDialect,
+        ...(parsed.progressByDialect || {})
+      }
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function updateStreakOnWin() {
+  const today = getTodayStr();
+  if (appState.lastCompletedDate === today) return;
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+  if (appState.lastCompletedDate === yStr) {
+    appState.streak += 1;
+  } else {
+    appState.streak = 1;
+  }
+  appState.lastCompletedDate = today;
+}
+
+/**
+ * ============================================================================
+ * НАВИГАЦИЯ И ЭКРАН КАРТЫ ПУТИ
+ * ============================================================================
+ */
+const screens = {
+  map: document.getElementById('screen-map'),
+  lesson: document.getElementById('screen-lesson'),
+  summary: document.getElementById('screen-summary')
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+function renderMap() {
+  sfx.enabled = appState.soundEnabled;
+  document.getElementById('btn-sound-toggle').textContent = appState.soundEnabled ? '🔊' : '🔇';
+  document.getElementById('streak-count').textContent = appState.streak;
+
+  const dialectMeta = DIALECTS.find(d => d.id === appState.activeDialect) || DIALECTS[0];
+  const dialectProgress = appState.progressByDialect[appState.activeDialect] || {};
+  const completedCount = LESSONS.filter(l => dialectProgress[l.id]).length;
+
+  document.getElementById('unit-subline').textContent =
+    `${dialectMeta.label} • Пройдено: ${completedCount} из ${LESSONS.length}`;
+
+  const container = document.getElementById('path-container');
+  container.innerHTML = '';
+
+  let foundCurrent = false;
+
+  LESSONS.forEach((lesson, idx) => {
+    const isCompleted = Boolean(dialectProgress[lesson.id]);
+    let status = 'open';
+    if (isCompleted) {
+      status = 'completed';
+    } else if (!foundCurrent) {
+      status = 'current';
+      foundCurrent = true;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'node-wrapper';
+
+    const btn = document.createElement('button');
+    btn.className = `lesson-node-btn ${status}`;
+    btn.innerHTML = isCompleted ? '⭐' : lesson.icon;
+    btn.setAttribute('aria-label', lesson.title);
+
+    if (status === 'current') {
+      const tag = document.createElement('div');
+      tag.className = 'node-float-tag';
+      tag.textContent = 'Начать';
+      btn.appendChild(tag);
+    }
+
+    btn.addEventListener('click', () => {
+      sfx.playClick();
+      startLesson(idx);
+    });
+
+    const label = document.createElement('div');
+    label.className = 'node-label';
+    const bestInfo = isCompleted
+      ? `Пройдено • Рекорд: ${dialectProgress[lesson.id].bestScore}%`
+      : `${lesson.words.length} слов • Открыт`;
+
+    label.innerHTML = `
+      <div class="node-title">Урок ${idx + 1}. ${lesson.title}</div>
+      <div class="node-meta">${bestInfo}</div>
+    `;
+
+    wrapper.appendChild(btn);
+    wrapper.appendChild(label);
+    container.appendChild(wrapper);
+  });
+}
+
+/**
+ * ============================================================================
+ * МОДАЛЬНЫЕ ОКНА: НАСТРОЙКИ И ПЕРВЫЙ ВХОД
+ * ============================================================================
+ */
+function buildDialectButtons(containerId, selectedId, onSelect) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  DIALECTS.forEach(d => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn-3d btn-white dialect-choice-btn ${selectedId === d.id ? 'selected' : ''}`;
+    btn.innerHTML = `
+      <span>${d.label}</span>
+      <span class="dialect-tag-badge">${d.shortTag}</span>
+    `;
+    btn.addEventListener('click', () => {
+      sfx.playClick();
+      onSelect(d.id);
+    });
+    container.appendChild(btn);
+  });
+}
+
+const settingsModal = document.getElementById('settings-modal');
+const onboardingModal = document.getElementById('onboarding-modal');
+
+function openSettingsModal() {
+  buildDialectButtons('settings-dialect-list', appState.activeDialect, chosenId => {
+    appState.activeDialect = chosenId;
+    appState.hasChosenDialect = true;
+    saveState();
+    openSettingsModal();
+    renderMap();
+  });
+  settingsModal.classList.add('open');
+}
+
+function openOnboardingIfNeeded() {
+  if (appState.hasChosenDialect) return;
+  pendingOnboardingDialect = appState.activeDialect || 'khusht';
+  buildDialectButtons('onboarding-dialect-list', pendingOnboardingDialect, chosenId => {
+    pendingOnboardingDialect = chosenId;
+    buildDialectButtons('onboarding-dialect-list', pendingOnboardingDialect, arguments.callee);
+  });
+  onboardingModal.classList.add('open');
+}
+
+document.getElementById('btn-settings-open').addEventListener('click', () => {
+  sfx.playClick();
+  openSettingsModal();
+});
+
+document.getElementById('btn-settings-close').addEventListener('click', () => {
+  sfx.playClick();
+  settingsModal.classList.remove('open');
+});
+
+document.getElementById('btn-onboarding-confirm').addEventListener('click', () => {
+  sfx.playCorrect();
+  appState.activeDialect = pendingOnboardingDialect;
+  appState.hasChosenDialect = true;
+  saveState();
+  onboardingModal.classList.remove('open');
+  renderMap();
+});
+
+/**
+ * ============================================================================
+ * ДВИЖОК УРОКА И ГЕНЕРАЦИЯ ЗАДАНИЙ
+ * ============================================================================
+ */
+let session = null;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildTilesForWord(wordObj) {
+  if (Array.isArray(wordObj.tiles) && wordObj.tiles.length > 0) {
+    return [...wordObj.tiles];
+  }
+  if (wordObj.word.includes(' ')) {
+    return wordObj.word.split(' ');
+  }
+  return wordObj.word.match(/.{1,3}/g) || [wordObj.word];
+}
+
+function generateLessonQueue(lesson, dialectId) {
+  const allResolvedWords = LESSONS.flatMap(l =>
+    l.words.map(w => resolveWordForDialect(w, dialectId))
+  );
+  const lessonResolvedWords = lesson.words.map(w => resolveWordForDialect(w, dialectId));
+
+  const queue = [];
+
+  lessonResolvedWords.forEach((w, idx) => {
+    queue.push({
+      uid: `intro_${idx}`,
+      type: 'intro',
+      wordObj: w
+    });
+  });
+
+  const practiceTasks = [];
+  lessonResolvedWords.forEach((w, idx) => {
+    const wrongRu = shuffle(allResolvedWords.filter(item => item.translation !== w.translation))
+      .slice(0, 3)
+      .map(item => item.translation);
+    practiceTasks.push({
+      uid: `to_ru_${idx}`,
+      type: 'choice_to_ru',
+      wordObj: w,
+      options: shuffle([w.translation, ...wrongRu]),
+      answer: w.translation
+    });
+
+    const wrongBg = shuffle(allResolvedWords.filter(item => item.word !== w.word))
+      .slice(0, 3)
+      .map(item => item.word);
+    practiceTasks.push({
+      uid: `to_bg_${idx}`,
+      type: 'choice_to_bg',
+      wordObj: w,
+      options: shuffle([w.word, ...wrongBg]),
+      answer: w.word
+    });
+
+    const baseTiles = buildTilesForWord(w);
+    const distractors = shuffle(
+      allResolvedWords
+        .filter(item => item.word !== w.word)
+        .flatMap(item => buildTilesForWord(item))
+        .filter(t => !baseTiles.includes(t))
+    ).slice(0, 2);
+
+    const bank = shuffle([...baseTiles, ...distractors]).map((text, tIdx) => ({
+      id: `${idx}_${tIdx}_${text}`,
+      text
+    }));
+
+    practiceTasks.push({
+      uid: `tiles_${idx}`,
+      type: 'tiles',
+      wordObj: w,
+      bank,
+      answer: w.word
+    });
+  });
+
+  return [...queue, ...shuffle(practiceTasks)];
+}
+
+function startLesson(lessonIndex) {
+  const lesson = LESSONS[lessonIndex];
+  const dialectId = appState.activeDialect;
+  const queue = generateLessonQueue(lesson, dialectId);
+
+  session = {
+    dialectId,
+    lessonIndex,
+    lesson,
+    queue,
+    initialTotal: queue.length,
+    completedUnique: 0,
+    hearts: 5,
+    totalChecks: 0,
+    correctChecks: 0,
+    selectedOption: null,
+    selectedTiles: [],
+    answered: false
+  };
+
+  showScreen('lesson');
+  renderCurrentTask();
+}
+
+function updateLessonHUD() {
+  const pct = Math.min(100, Math.round((session.completedUnique / session.initialTotal) * 100));
+  document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+  document.getElementById('lesson-hearts').textContent = session.hearts;
+}
+
+function renderCurrentTask() {
+  updateLessonHUD();
+
+  const body = document.getElementById('lesson-body');
+  const primaryBtn = document.getElementById('btn-primary-action');
+  const feedbackSheet = document.getElementById('feedback-sheet');
+
+  feedbackSheet.classList.remove('visible', 'is-correct', 'is-wrong');
+  session.selectedOption = null;
+  session.selectedTiles = [];
+  session.answered = false;
+  body.innerHTML = '';
+
+  const task = session.queue[0];
+  if (!task) {
+    finishLesson();
+    return;
+  }
+
+  if (task.type === 'intro') {
+    body.innerHTML = `
+      <div class="task-badge">✨ Новое слово</div>
+      <h2 class="task-prompt">Запомните слово и его звучание</h2>
+      <div class="intro-card">
+        <div class="intro-word">${task.wordObj.word}</div>
+        <div class="intro-trans">${task.wordObj.transcription}</div>
+        <button type="button" id="btn-intro-speak" class="btn-3d btn-blue audio-pill">
+          🔊 Озвучить
+        </button>
+        <div class="intro-divider"></div>
+        <div class="intro-meaning">${task.wordObj.translation}</div>
+        <div class="intro-note">${task.wordObj.dialectNote}</div>
+      </div>
+    `;
+
+    document.getElementById('btn-intro-speak').addEventListener('click', () => {
+      speakWord(task.wordObj.word);
+    });
+
+    primaryBtn.textContent = 'Понятно';
+    primaryBtn.disabled = false;
+    return;
+  }
+
+  if (task.type === 'choice_to_ru' || task.type === 'choice_to_bg') {
+    const isToRu = task.type === 'choice_to_ru';
+    const dialectMeta = DIALECTS.find(d => d.id === session.dialectId) || DIALECTS[0];
+    const promptTitle = isToRu
+      ? 'Выберите верный перевод'
+      : `Как это сказать • ${dialectMeta.shortTag}`;
+    const mainWord = isToRu ? task.wordObj.word : task.wordObj.translation;
+    const subWord = isToRu ? task.wordObj.transcription : task.wordObj.dialectNote;
+
+    body.innerHTML = `
+      <div class="task-badge">${isToRu ? '📖 Перевод слова' : '🔄 Обратный перевод'}</div>
+      <h2 class="task-prompt">${promptTitle}</h2>
+      <div class="question-card">
+        <div>
+          <div class="question-main-text">${mainWord}</div>
+          <div class="question-sub-text">${subWord}</div>
+        </div>
+        ${isToRu ? `<button type="button" id="btn-q-speak" class="icon-btn" title="Озвучить">🔊</button>` : ''}
+      </div>
+      <div id="options-list" class="options-grid"></div>
+    `;
+
+    if (isToRu) {
+      document.getElementById('btn-q-speak').addEventListener('click', () => {
+        speakWord(task.wordObj.word);
+      });
+    }
+
+    const listEl = document.getElementById('options-list');
+    task.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-3d btn-white option-btn';
+      btn.dataset.value = opt;
+      btn.innerHTML = `
+        <span class="option-index">${i + 1}</span>
+        <span>${opt}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        sfx.playClick();
+        session.selectedOption = opt;
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        primaryBtn.disabled = false;
+      });
+      listEl.appendChild(btn);
+    });
+
+    primaryBtn.textContent = 'Проверить';
+    primaryBtn.disabled = true;
+    return;
+  }
+
+  if (task.type === 'tiles') {
+    body.innerHTML = `
+      <div class="task-badge">🧩 Сборка из плиток</div>
+      <h2 class="task-prompt">Соберите слово по частям</h2>
+      <div class="question-card">
+        <div>
+          <div class="question-main-text">${task.wordObj.translation}</div>
+          <div class="question-sub-text">Подсказка: ${task.wordObj.transcription}</div>
+        </div>
+      </div>
+      <div id="tile-answer-zone" class="tile-answer-zone">
+        <span class="tile-placeholder">Нажимайте на плитки ниже...</span>
+      </div>
+      <div id="tile-bank" class="tile-bank"></div>
+    `;
+
+    renderTilesState(task);
+    primaryBtn.textContent = 'Проверить';
+    primaryBtn.disabled = true;
+  }
+}
+
+function renderTilesState(task) {
+  const answerZone = document.getElementById('tile-answer-zone');
+  const bankZone = document.getElementById('tile-bank');
+  const primaryBtn = document.getElementById('btn-primary-action');
+
+  if (!answerZone || !bankZone) return;
+
+  answerZone.innerHTML = '';
+  if (session.selectedTiles.length === 0) {
+    answerZone.innerHTML = '<span class="tile-placeholder">Нажимайте на плитки ниже...</span>';
+  } else {
+    session.selectedTiles.forEach((tileObj, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-3d btn-white word-tile';
+      btn.textContent = tileObj.text;
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        sfx.playClick();
+        session.selectedTiles.splice(idx, 1);
+        renderTilesState(task);
+      });
+      answerZone.appendChild(btn);
+    });
+  }
+
+  bankZone.innerHTML = '';
+  const usedIds = new Set(session.selectedTiles.map(t => t.id));
+
+  task.bank.forEach(tileObj => {
+    const isUsed = usedIds.has(tileObj.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn-3d btn-white word-tile ${isUsed ? 'used' : ''}`;
+    btn.textContent = tileObj.text;
+    btn.disabled = isUsed;
+    btn.addEventListener('click', () => {
+      if (session.answered || isUsed) return;
+      sfx.playClick();
+      session.selectedTiles.push(tileObj);
+      renderTilesState(task);
+    });
+    bankZone.appendChild(btn);
+  });
+
+  primaryBtn.disabled = session.selectedTiles.length === 0;
+}
+
+function handlePrimaryAction() {
+  if (!session || session.answered) return;
+  const task = session.queue[0];
+  if (!task) return;
+
+  if (task.type === 'intro') {
+    sfx.playClick();
+    session.queue.shift();
+    session.completedUnique += 1;
+    renderCurrentTask();
+    return;
+  }
+
+  session.answered = true;
+  session.totalChecks += 1;
+
+  let isCorrect = false;
+  if (task.type === 'choice_to_ru' || task.type === 'choice_to_bg') {
+    isCorrect = session.selectedOption === task.answer;
+
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      const val = btn.dataset.value;
+      if (val === task.answer) {
+        btn.classList.add('correct-choice');
+      } else if (val === session.selectedOption && !isCorrect) {
+        btn.classList.add('wrong-choice');
+      }
+    });
+  } else if (task.type === 'tiles') {
+    const built = session.selectedTiles.map(t => t.text).join(task.answer.includes(' ') ? ' ' : '');
+    const normalizedBuilt = built.replace(/\s+/g, '').toLowerCase();
+    const normalizedAnswer = task.answer.replace(/\s+/g, '').toLowerCase();
+    isCorrect = normalizedBuilt === normalizedAnswer;
+  }
+
+  const sheet = document.getElementById('feedback-sheet');
+  const icon = document.getElementById('feedback-icon');
+  const title = document.getElementById('feedback-title');
+  const detail = document.getElementById('feedback-detail');
+  const contBtn = document.getElementById('btn-continue');
+
+  if (isCorrect) {
+    sfx.playCorrect();
+    session.correctChecks += 1;
+    session.queue.shift();
+    session.completedUnique += 1;
+
+    sheet.className = 'feedback-sheet is-correct visible';
+    icon.textContent = '✓';
+    title.textContent = 'Верно!';
+    detail.textContent = `${task.wordObj.word} — ${task.wordObj.translation}`;
+    contBtn.className = 'btn-3d btn-green';
+  } else {
+    sfx.playWrong();
+    session.hearts = Math.max(0, session.hearts - 1);
+    updateLessonHUD();
+
+    const failedTask = session.queue.shift();
+    session.queue.push(failedTask);
+
+    sheet.className = 'feedback-sheet is-wrong visible';
+    icon.textContent = '✕';
+    title.textContent = 'Не совсем так';
+    detail.textContent = `Правильный ответ: ${task.answer} • ${task.wordObj.transcription}`;
+    contBtn.className = 'btn-3d btn-red';
+  }
+}
+
+function finishLesson() {
+  sfx.playVictory();
+  const accuracy = session.totalChecks > 0
+    ? Math.round((session.correctChecks / session.totalChecks) * 100)
+    : 100;
+  const xpEarned = session.lesson.words.length * 10 + Math.round(accuracy * 0.2);
+
+  if (!appState.progressByDialect[session.dialectId]) {
+    appState.progressByDialect[session.dialectId] = {};
+  }
+
+  const prevBest = appState.progressByDialect[session.dialectId][session.lesson.id]?.bestScore || 0;
+  appState.progressByDialect[session.dialectId][session.lesson.id] = {
+    bestScore: Math.max(prevBest, accuracy)
+  };
+  updateStreakOnWin();
+  saveState();
+
+  const dialectMeta = DIALECTS.find(d => d.id === session.dialectId) || DIALECTS[0];
+  document.getElementById('summary-title').textContent = 'Урок пройден!';
+  document.getElementById('summary-subtitle').textContent =
+    `Тема «${session.lesson.title}» • ${dialectMeta.label}`;
+  document.getElementById('summary-xp').textContent = `+${xpEarned} XP`;
+  document.getElementById('summary-acc').textContent = `${accuracy}%`;
+
+  showScreen('summary');
+}
+
+/**
+ * ============================================================================
+ * ОБРАБОТЧИКИ СОБЫТИЙ
+ * ============================================================================
+ */
+document.getElementById('btn-primary-action').addEventListener('click', handlePrimaryAction);
+
+document.getElementById('btn-continue').addEventListener('click', () => {
+  sfx.playClick();
+  renderCurrentTask();
+});
+
+document.getElementById('btn-exit-lesson').addEventListener('click', () => {
+  sfx.playClick();
+  session = null;
+  renderMap();
+  showScreen('map');
+});
+
+document.getElementById('btn-summary-home').addEventListener('click', () => {
+  sfx.playClick();
+  session = null;
+  renderMap();
+  showScreen('map');
+});
+
+document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+  appState.soundEnabled = !appState.soundEnabled;
+  sfx.enabled = appState.soundEnabled;
+  if (appState.soundEnabled) sfx.playClick();
+  saveState();
+  renderMap();
+});
+
+const resetModal = document.getElementById('reset-modal');
+
+document.getElementById('btn-reset-open').addEventListener('click', () => {
+  sfx.playClick();
+  resetModal.classList.add('open');
+});
+
+document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+  sfx.playClick();
+  resetModal.classList.remove('open');
+});
+
+document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+  sfx.playWrong();
+  appState.progressByDialect[appState.activeDialect] = {};
+  appState.streak = 0;
+  appState.lastCompletedDate = null;
+  saveState();
+  resetModal.classList.remove('open');
+  renderMap();
+});
+
+// Инициализация при запуске
+renderMap();
+openOnboardingIfNeeded();
+</script>
+</body>
+</html>
