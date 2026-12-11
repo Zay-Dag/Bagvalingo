@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><title>Bagvalingo</title>
+<style>
+:root{--g:#58cc02;--gs:#58a700;--gl:#d7ffb8;--r:#ff4b4b;--rs:#ea2b2b;--rl:#ffdfe0;--b:#1cb0f6;--bs:#1899d6;--y:#ffc800;--ys:#e5b400;--l:#e5e5e5;--t:#3c3c3c;--m:#777}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#f7f7f7;font-family:Nunito,Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);overscroll-behavior:none}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;background:#fff;position:relative;overflow:hidden;border-left:2px solid var(--l);border-right:2px solid var(--l)}
+section{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+[hidden]{display:none!important}
+.btn{font:inherit;font-weight:800;font-size:16px;letter-spacing:.4px;border:2px solid var(--l);border-bottom-width:5px;border-radius:16px;background:#fff;color:var(--t);padding:14px 18px;cursor:pointer;transition:transform .05s}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn.g{background:var(--g);border-color:var(--g);border-bottom-color:var(--gs);color:#fff;text-transform:uppercase}
+.btn.r{background:var(--r);border-color:var(--r);border-bottom-color:var(--rs);color:#fff;text-transform:uppercase}
+.btn.b{background:var(--b);border-color:var(--b);border-bottom-color:var(--bs);color:#fff}
+.btn[disabled]{background:var(--l);border-color:var(--l);color:#afafaf;pointer-events:none}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid var(--l)}
+.logo{font-weight:900;font-size:22px;min-width:0;color:var(--g);flex:1;letter-spacing:-.5px}
+.tools{display:flex;gap:8px;align-items:center}
+.ic{font:inherit;font-size:18px;width:42px;height:42px;padding:0;border:2px solid var(--l);border-bottom-width:4px;border-radius:14px;background:#fff;cursor:pointer}
+.ic:active{transform:translateY(3px);border-bottom-width:2px}
+.pill{font-weight:900;color:var(--ys);font-size:18px;white-space:nowrap}
+#hp{color:var(--r)}
+.chips{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;border-bottom:2px solid var(--l);flex:none}
+.chip{font:inherit;font-weight:800;font-size:14px;white-space:nowrap;border:2px solid var(--l);border-bottom-width:4px;border-radius:14px;background:#fff;color:var(--m);padding:8px 12px;cursor:pointer}
+.chip.sel{background:#ddf4ff;border-color:var(--b);color:var(--bs)}
+.hint{font-size:13px;color:var(--m);padding:8px 16px 0;font-weight:700}
+.path{flex:1;overflow-y:auto;padding:18px 0 40px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.node{text-align:center;width:180px}
+.lb{width:84px;height:84px;border-radius:50%;font:inherit;font-size:34px;font-weight:900;border:0;border-bottom:7px solid #cfcfcf;background:var(--l);color:#fff;cursor:pointer}
+.lb:active{transform:translateY(4px);border-bottom-width:3px}
+.lb.cur{background:var(--g);border-bottom-color:var(--gs)}
+.lb.done{background:var(--y);border-bottom-color:var(--ys)}
+.nm{font-weight:800;margin-top:8px;font-size:16px}
+.sm{color:var(--m);font-size:13px;font-weight:700}
+.go{display:inline-block;background:#fff;border:2px solid var(--l);color:var(--g);font-weight:900;border-radius:12px;padding:4px 12px;margin-bottom:8px;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+.pb{flex:1;height:16px;border-radius:9px;background:var(--l);position:relative;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width .3s}
+.pb::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:3px;background:rgba(255,255,255,.35)}
+#stage{flex:1;overflow-y:auto;padding:20px 18px}
+.q{font-size:24px;font-weight:900;margin:0 0 6px}
+.sub{color:var(--m);font-weight:700;margin-bottom:18px;font-size:14px}
+.opt{display:block;width:100%;margin-bottom:12px;text-align:left;font-size:19px}
+.opt.sel{background:var(--gl);border-color:var(--g);color:var(--gs)}
+.opt.ok{background:var(--gl);border-color:var(--g);color:var(--gs)}
+.opt.no{background:var(--rl);border-color:var(--r);color:var(--rs)}
+.ans{min-height:116px;margin:10px 0 20px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-top:6px;background:repeating-linear-gradient(transparent 0 52px,var(--l) 52px 54px)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{font-size:20px;padding:10px 15px;border-bottom-width:4px;text-transform:none}
+.card{border:2px solid var(--l);border-radius:20px;padding:20px;text-align:center}
+.big{font-size:38px;font-weight:900;margin:4px 0;color:var(--gs);word-break:break-word}
+.ru{font-size:22px;font-weight:800;margin:6px 0}
+.pos{color:var(--m);font-weight:700;margin-bottom:12px}
+.dl{text-align:left;border-top:2px solid var(--l);margin-top:14px;padding-top:10px}
+.row{display:flex;gap:10px;padding:5px 0;font-size:18px}
+.row b{width:150px;font-size:15px;color:var(--bs)}
+.row span{font-weight:800}
+.note{color:var(--m);font-weight:700;font-size:14px}
+#bar{padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--l);transition:background .2s}
+#bar.ok{background:var(--gl);border-color:var(--gl)}#bar.bad{background:var(--rl);border-color:var(--rl)}
+#fb{display:none;margin-bottom:12px;animation:up .25s}
+#bar.ok #fb,#bar.bad #fb{display:block}
+#bar.ok #fbt{color:var(--gs)}#bar.bad #fbt{color:var(--rs)}
+#fbt{font-size:22px;font-weight:900}#fbs{font-weight:700;margin-top:2px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#go{width:100%}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.center .e{font-size:84px}.center h1{margin:0;font-size:30px}
+.stats{display:flex;gap:12px}.st{border:2px solid var(--y);border-radius:16px;padding:10px 18px;min-width:110px}
+.st b{display:block;font-size:24px;color:var(--ys)}.center .btn{width:100%;max-width:340px}
+.list{flex:1;overflow-y:auto;padding:14px}
+.w{border:2px solid var(--l);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.w h3{margin:0;font-size:20px;color:var(--gs)}.w p{margin:2px 0 6px;font-weight:700}
+.tg{display:inline-block;background:#ddf4ff;border:2px solid var(--b);color:var(--bs);border-radius:10px;padding:2px 9px;margin:0 6px 6px 0;font-weight:800;font-size:14px}
+#mod{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+#mod .card{background:#fff;width:100%;display:flex;flex-direction:column;gap:12px}
+#mt{font-weight:800;font-size:18px;margin:0}
+</style></head><body>
+<div id="app">
+<section id="home">
+ <header class="top"><div class="logo">Bagvalingo</div><div class="tools"><span id="st" class="pill"></span><button id="snd" class="ic" aria-label="Звук"></button><button id="dc" class="ic" aria-label="Словарь">📖</button><button id="rs" class="ic" aria-label="Сбросить">↺</button></div></header>
+ <div id="chips" class="chips"></div>
+ <div class="hint" id="hint"></div>
+ <div id="path" class="path"></div>
+</section>
+<section id="lesson" hidden>
+ <header class="top"><button id="x" class="ic" aria-label="Выход">✕</button><div class="pb"><i id="pf"></i></div><span id="hp" class="pill"></span></header>
+ <div id="stage"></div>
+ <footer id="bar"><div id="fb"><div id="fbt"></div><div id="fbs"></div></div><button id="go" class="btn g"></button></footer>
+</section>
+<section id="end" hidden><div class="center"><div class="e" id="ee"></div><h1 id="et"></h1><div class="stats" id="es"></div><button id="e1" class="btn g"></button><button id="e2" class="btn">На карту</button></div></section>
+<section id="welcome" hidden><div class="center"><div class="e">👋</div><h1>Какой у вас говор?</h1><div class="note">Задания будут на выбранном говоре. Его можно сменить на главном экране.</div><div id="wl" style="width:100%;max-width:340px"></div></div></section>
+<section id="dict" hidden>
+ <header class="top"><button id="db" class="ic" aria-label="Назад">←</button><div class="logo" id="dt" style="font-size:20px"></div></header>
+ <div class="list" id="dlist"></div>
+</section>
+<div id="mod" hidden><div class="card"><p id="mt"></p><button id="my" class="btn g">Да</button><button id="mn" class="btn">Отмена</button></div></div>
+</div>
+<script>
+/* ===== ДАННЫЕ ===== Слова из «Багвалинско-русского словаря».
+   w(основная форма, перевод, часть речи, {говоры}, примечание)
+   Говоры: хушт — Хуштадинский (основная форма заголовка статьи), кван — Кванадинский, тлис — Тлисинский, гим — Гимерсинский, тлон — Тлондодинский (ключи в {…} — короткие).
+   Палочка пишется как «I». Чтобы добавить слово: допишите w(...) в массив w урока. */
+const DIA=['хушт','кван','тлис','гим','тлон','тлиб'];/* ключи говоров */
+const NM={хушт:'Хуштадинский',кван:'Кванадинский',тлис:'Тлисинский',гим:'Гимерсинский',тлон:'Тлондодинский',тлиб:'Тлибишинский'};/* Хуштадинский — основная (словарная) форма */
+const w=(b,r,p,d={},n='')=>({b,r,p,d,n});
+const LESSONS=[
+{t:'Приветствие',i:'👋',w:[
+ w('салАм','привет, приветствие','сущ.'),
+ w('асаламУ гIалАйкум','здравствуйте','междометие'),
+ w('баркАла','спасибо','частица'),
+ w('баркА','поздравляю','междометие',{тлиб:'баркидО'}),
+ w('вачIА','нет, не имеется','сказуемое',{тлиб:'вочIО'})]},
+{t:'Числа 1–5',i:'1️⃣',w:[
+ w('цеб','один','числ.'),
+ w('чIЕда','два','числ.',{кван:'кIЕра',гим:'кIЕра',тлиб:'чIЕда'}),
+ w('гьАбда','три','числ.',{тлис:'лъАбда',тлиб:'лъАда'}),
+ w('бУда','четыре','числ.',{тлиб:'буУда'}),
+ w('инщтУда','пять','числ.',{тлис:'инстУда',тлиб:'инстIУда'})]},
+{t:'Числа 6–10',i:'🔟',w:[
+ w('инлIИда','шесть','числ.',{тлиб:'инлIИда'}),
+ w('гьакьУда','семь','числ.',{кван:'гьакьУра',гим:'гьакьУра',тлон:'гьакьУра'}),
+ w('бикьИда','восемь','числ.'),
+ w('гьачIвАда','девять','числ.',{тлиб:'гьачIОда'}),
+ w('гьацIАда','десять','числ.',{тлиб:'гьацIАда'})]},
+{t:'Семья',i:'👨‍👩‍👧',w:[
+ w('Има','отец','сущ.'),
+ w('Ила','мать','сущ.'),
+ w('вас','брат','сущ.',{тлис:'вац'}),
+ w('йас','сестра','сущ.',{тлис:'йац'}),
+ w('вашА','сын','сущ.'),
+ w('йаш','дочь, девушка','сущ.')]},
+{t:'Люди',i:'🧑',w:[
+ w('адАм','человек','сущ.',{тлиб:'андАб'}),
+ w('гьЕкIва','муж, мужчина','сущ.',{тлиб:'гьЕкIва'}),
+ w('гьакIУй','женщина, жена','сущ.',{тлиб:'гьакIОй'}),
+ w('гьУдул','друг, подруга','сущ.',{тлиб:'гьАлмагъ'})]},
+{t:'Тело',i:'🖐️',w:[
+ w('ун','голова','сущ.',{тлиб:'мИнар'}),
+ w('гьачIА','глаз','сущ.',{тлиб:'гьачIА'}),
+ w('гьанчIИтIа','ухо','сущ.',{тлиб:'гьанчIИтIа'}),
+ w('лЕла','рука (кисть)','сущ.',{тлиб:'рЕла'}),
+ w('кванщА','нога','сущ.',{тлиб:'кваншА'})]},
+{t:'Тело и здоровье',i:'🦷',w:[
+ w('салв','зуб','сущ.'),
+ w('эл','рот','сущ.',{тлиб:'гьЕла'}),
+ w('ракIвА','сердце','сущ.',{тлиб:'ракIвО'}),
+ w('рЕкъелъ','спина','сущ.',{тлиб:'мУгъул'})]},
+{t:'Еда и питьё',i:'🍞',w:[
+ w('гъан','хлеб, чурек','сущ.'),
+ w('щи','молоко','сущ.',{тлиб:'щий'}),
+ w('исА','сыр','сущ.',{тлиб:'эсА'}),
+ w('гIеч','яблоко','сущ.',{тлиб:'гIеч'}),
+ w('чIачIАн','яйцо','сущ.',{тлиб:'чIечIАн'}),
+ w('рикь','мясо','сущ.'),
+ w('чай','чай','сущ.')]},
+{t:'Природа',i:'🌄',w:[
+ w('цIай','огонь','сущ.',{тлиб:'цIай'},'в словаре пишется иначе, чем «цIай» — дождь'),
+ w('боцI','луна, месяц','сущ.',{тлиб:'боцI'}),
+ w('цIвара','звезда','сущ.',{тлиб:'цвара'}),
+ w('решЕн','небо','сущ.',{тлиб:'решА'}),
+ w('бесА','гора','сущ.'),
+ w('гьесА','река','сущ.')]},
+{t:'Земля и погода',i:'🌧️',w:[
+ w('рОша','дерево','сущ.',{тлиб:'рОща'}),
+ w('гьинцIА','камень','сущ.',{тлиб:'гьинцIА'}),
+ w('гьунчIа','трава','сущ.',{тлиб:'жим'}),
+ w('цIай','дождь','сущ.',{тлиб:'цIай'},'в словаре пишется иначе, чем «цIай» — огонь'),
+ w('анз','снег','сущ.',{тлиб:'анс'}),
+ w('унщ','земля, почва','сущ.')]},
+{t:'Дом и село',i:'🏠',w:[
+ w('авАл','дом, здание','сущ.'),
+ w('гьунгАр','окно','сущ.',{тлис:'гьунгвА',тлиб:'гьунгА'}),
+ w('истОл','стол','сущ.'),
+ w('азбАр','двор','сущ.',{тлиб:'къватА'}),
+ w('шагьАр','город','сущ.')]},
+{t:'Домашние животные',i:'🐎',w:[
+ w('зин','корова','сущ.'),
+ w('бищАлъ','овца','сущ.',{тлиб:'мишАлъ'}),
+ w('гьвай','собака','сущ.',{тлис:'хвай',тлиб:'хвай'}),
+ w('чIатв','лошадь, конь','сущ.',{кван:'кIатв',тлис:'хьван',гим:'кIатв',тлиб:'хьван'}),
+ w('гIамА','осёл','сущ.',{тлиб:'гIамИ'}),
+ w('Оча','курица','сущ.',{тлиб:'гIогIОча'})]},
+{t:'Звери и птицы',i:'🐺',w:[
+ w('бацIа','волк','сущ.',{тлиб:'бацIа'}),
+ w('сар','лиса','сущ.'),
+ w('мусА','вол, бык','сущ.',{тлиб:'унсА'}),
+ w('цIенелъ','коза','сущ.',{тлиб:'цIенель'}),
+ w('щакИб','птица','сущ.',{тлиб:'шакИб'})]},
+{t:'Время',i:'⏰',w:[
+ w('зеб','день','сущ.'),
+ w('реш','год','сущ.',{тлис:'решИн',тлиб:'решИн'}),
+ w('эгьелИ','сегодня','нареч.',{тлис:'элъЕр',тлиб:'элъЕ'}),
+ w('суни','вчера','нареч.',{тлис:'сун',тлиб:'сун'}),
+ w('реб','весна','сущ.'),
+ w('сибАр','зима','сущ.',{кван:'сибУр',тлис:'цибУр',гим:'сибУр',тлиб:'сивУр'})]},
+{t:'Глаголы',i:'🏃',w:[
+ w('бегьила','брать, покупать','глагол',{кван:'багья',тлис:'багьала',тлиб:'багьала'}),
+ w('бичIИна','смотреть','глагол',{тлиб:'гьечIЕна'}),
+ w('цIАйла','пить','глагол',{кван:'цIАра',тлис:'цIарАла',гим:'цIАра',тлиб:'царАла'}),
+ w('бИгъила','стоять','глагол',{кван:'бИгъа',тлис:'бИгъала',гим:'бИгъа',тлиб:'бЕгъала'}),
+ w('хIалтIидила','работать','глагол',{тлиб:'турхидала'}),
+ w('алгьИна','слышать','глагол',{тлиб:'анлъАла'})]},
+{t:'Какой? (1)',i:'✨',w:[
+ w('гьоб','хороший','прил.',{тлиб:'хьоб'}),
+ w('чичУб','плохой','прил.',{тлиб:'чочОб'}),
+ w('цIинУб','новый','прил.',{тлис:'цIинОб',тлиб:'цIенОб'}),
+ w('багьарУб','старый','прил.',{тлис:'багьарОб',тлиб:'багьарОб'}),
+ w('мукIУб','маленький','прил.',{тлиб:'мукIОб'}),
+ w('задУб','холодный','прил.',{тлис:'зарОб',тлиб:'зарОб'})]},
+{t:'Какой? (2)',i:'🎨',w:[
+ w('цIагьийоб','горячий','прил.',{кван:'цIагьироб',тлис:'цIагьидоб',гим:'цIагьироб',тлиб:'цIагьидоб'}),
+ w('гьацIАб','белый','прил.',{тлиб:'гьацIАб'}),
+ w('бечIетIУб','чёрный','прил.',{тлиб:'бечIетIОб'}),
+ w('чIурканАб','красивый, изящный','прил.',{тлиб:'чIикорОб'}),
+ w('захIматАб','трудный','прил.',{тлиб:'захIматАб'})]},
+{t:'Я, ты, мы и вопросы',i:'💬',w:[
+ w('де','я','мест.',{тлиб:'ден'}),
+ w('ищИ','мы (без вас)','мест.'),
+ w('бишти','вы','мест.',{тлис:'бист',тлиб:'бист'}),
+ w('инджА','где','нареч.',{тлиб:'ингУ'}),
+ w('эщдА','почему','нареч.',{тлиб:'ижА'})]},
+{t:'Здесь, там, много',i:'📍',w:[
+ w('анИ','здесь','нареч.',{тлис:'гьагО',тлон:'арИ',тлиб:'агУ'}),
+ w('ви','там','нареч.',{тлис:'Ужи',тлиб:'Уди'}),
+ w('бокьУхъ','много','нареч.',{тлис:'бокьОхъ'}),
+ w('дагьАб','мало','нареч.'),
+ w('гьардидА','очень','нареч.',{тлис:'гьарзадА',тлиб:'гьазАб'})]}
+];
+/* ===== УТИЛИТЫ ===== */
+const $=s=>document.querySelector(s);
+let SEED=Date.now()%2147483647||1;
+const rnd=()=>{SEED=SEED*48271%2147483647;return SEED/2147483647};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={done:{},best:{},streak:0,last:'',dia:'хушт',snd:1,set:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('bagv1')||'{}'))}catch(e){}
+if(!S.dia)S.dia='хушт';
+const save=()=>{try{localStorage.setItem('bagv1',JSON.stringify(S))}catch(e){}};
+const ALL=LESSONS.flatMap(l=>l.w);
+const FM=(x,k)=>k==='хушт'?x.b:x.d[k];
+const F=x=>FM(x,S.dia)||x.b;
+const tok=s=>s.match(/[кгхцчтпл]I|къ|гъ|гь|хъ|хь|кь|лъ|кк|[\s\S]/g);
+const show=id=>['home','lesson','end','dict','welcome'].forEach(s=>$('#'+s).hidden=s!==id);
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+function ask(t,ok,fn){$('#mt').textContent=t;$('#my').textContent=ok;$('#mod').hidden=false;$('#my').onclick=()=>{$('#mod').hidden=true;fn()};$('#mn').onclick=()=>$('#mod').hidden=true}
+/* ===== ЗВУК (Web Audio) ===== */
+let AC;
+function tone(f,t,d,ty,v){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
+const sOk=()=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.06,.5,'triangle',.12));
+const sBad=()=>{tone(220,0,.25,'sawtooth',.05);tone(165,.12,.4,'sawtooth',.05)};
+const sWin=()=>[523.25,659.25,783.99,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,i*.14,.5,'triangle',.13));
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/I/g,''));u.lang='ru-RU';u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+/* ===== ГЛАВНЫЙ ЭКРАН ===== */
+function home(){
+ show('home');
+ const cur=LESSONS.findIndex((_,i)=>!S.done[i]);
+ $('#st').textContent='🔥 '+S.streak;$('#snd').textContent=S.snd?'🔊':'🔇';
+ $('#chips').innerHTML=DIA.map(d=>`<button class="chip ${S.dia===d?'sel':''}" data-d="${d}">${NM[d]}</button>`).join('');
+ $('#hint').textContent='Говор заданий: '+NM[S.dia]+'. Состав вопросов одинаков для всех говоров; если в словаре нет отдельной формы, показывается форма Хуштадинского говора. Формы всех говоров — в 📖.';
+ $('#path').innerHTML=LESSONS.map((L,i)=>{const d=S.done[i],c=i===cur;
+  return `<div class="node" style="transform:translateX(${[0,44,60,30][i%4]}px)">${c?'<div class="go">НАЧАТЬ</div><br>':''}<button class="lb ${d?'done':c?'cur':''}" data-i="${i}">${d?'✓':L.i}</button><div class="nm">${L.t}</div><div class="sm">${d?'Пройден · '+(S.best[i]||0)+'%':c?'Текущий':'Открыт'}</div></div>`}).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.dia=b.dataset.d;save();home()});
+ document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{tone(440,0,.08,'sine',.08);start(+b.dataset.i)});
+}
+$('#snd').onclick=()=>{S.snd=S.snd?0:1;save();home();sOk()};
+$('#rs').onclick=()=>ask('Сбросить весь прогресс, серию и счёт?','Сбросить',()=>{S={done:{},best:{},streak:0,last:'',dia:S.dia,snd:S.snd,set:S.set};save();home()});
+$('#dc').onclick=()=>{show('dict');$('#dt').textContent='Словарь · '+NM[S.dia]+' говор';$('#dlist').innerHTML=LESSONS.map(L=>`<h2 style="margin:6px 2px 10px">${L.i} ${L.t}</h2>`+L.w.map(x=>`<div class="w"><h3>${F(x)}</h3><p>${x.r}${x.n?' <span class="note">('+x.n+')</span>':''}</p></div>`).join('')).join('')};
+$('#db').onclick=home;
+/* ===== УРОК ===== */
+let L,Li,q,hp,tot,sol,mis,sel,cur,ans,done;
+function build(L){
+ const ws=L.w,m=[],sd=()=>rnd()*1e9|0;
+ ws.forEach(x=>{m.push({k:'ch',w:x,seed:sd()});m.push({k:'rv',w:x,seed:sd()})});
+ ws.filter(x=>tok(x.b).length>=4).forEach(x=>m.push({k:'tl',w:x,seed:sd()}));
+ return ws.map(x=>({k:'in',w:x})).concat(shuf(m));
+}
+function start(i){SEED=Date.now()%2147483647||1;L=LESSONS[i];Li=i;q=build(L);tot=q.length;sol=0;mis=0;hp=5;$('#pf').style.width='0';hearts();show('lesson');nxt()}
+const hearts=()=>$('#hp').textContent='❤️ '+hp;
+const prog=()=>$('#pf').style.width=Math.round(100*sol/tot)+'%';
+function opts(c,must,pool){const o=new Set([c,...must]);shuf(pool).forEach(p=>{if(o.size<4&&p)o.add(p)});return shuf([...o])}
+function nxt(){
+ if(!q.length)return fin(true);
+ done=false;sel=null;ans=[];cur=q[0];const x=cur.w,st=$('#stage'),go=$('#go'),bar=$('#bar');
+ bar.className='';go.className='btn g';
+ const others=ALL.filter(y=>y!==x);
+ if(cur.k==='in'){
+  go.textContent='Понятно';go.disabled=false;
+  st.innerHTML=`<div class="sub">Новое слово</div><div class="card"><div class="big">${F(x)}</div><div class="ru">${x.r}</div><div class="pos">${x.p}${x.n?' · '+x.n:''}</div>${window.speechSynthesis?'<button id="sp" class="btn b">🔊 Прослушать</button><div class="note" style="margin-top:6px">озвучка русским голосом, приблизительно</div>':''}</div>`;
+  const sp=$('#sp');if(sp)sp.onclick=()=>speak(F(x));return}
+ go.textContent='Проверить';go.disabled=true;
+ if(cur.k==='tl'){
+  SEED=cur.seed;cur.a=F(x);const t=tok(cur.a.replace(/ /g,'')),bt=tok(x.b.replace(/ /g,'')),ex=shuf(tok(others.map(y=>y.b).join(''))).filter(c=>!t.includes(c)&&!bt.includes(c)&&c!=='-'&&c!==' ').slice(0,2);
+  cur.t=shuf([...t,...ex]);
+  st.innerHTML=`<h2 class="q">Составь слово</h2><div class="sub">«${x.r}» · ${NM[S.dia]} говор</div><div class="ans" id="an"></div><div class="bank" id="bk"></div>`;tiles();return}
+ let qt,sb='';
+ SEED=cur.seed;const od=shuf(others.filter(y=>y.b!==x.b)).slice(0,3);
+ if(cur.k==='ch'){qt=`Что значит «${F(x)}»?`;cur.a=x.r;cur.o=shuf([x,...od]).map(y=>y.r)}
+ else{qt='Выбери перевод слова';sb=`«${x.r}» · ${NM[S.dia]} говор`;cur.a=F(x);cur.o=shuf([x,...od]).map(F)}
+
+ st.innerHTML=`<h2 class="q">${qt}</h2><div class="sub">${sb}</div>`+cur.o.map((o,i)=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('');
+ st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.i;st.querySelectorAll('.opt').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');$('#go').disabled=false;tone(600,0,.06,'sine',.06)})
+}
+function tiles(){
+ const an=$('#an'),bk=$('#bk');
+ an.innerHTML=ans.map(i=>`<button class="btn tile" data-i="${i}">${cur.t[i]}</button>`).join('');
+ bk.innerHTML=cur.t.map((c,i)=>ans.includes(i)?`<button class="btn tile" disabled style="visibility:hidden">${c}</button>`:`<button class="btn tile" data-i="${i}">${c}</button>`).join('');
+ const mv=b=>{if(done||b.disabled)return;const i=+b.dataset.i;ans=ans.includes(i)?ans.filter(z=>z!==i):[...ans,i];tone(600,0,.06,'sine',.06);tiles()};
+ an.querySelectorAll('.tile').forEach(b=>b.onclick=()=>mv(b));bk.querySelectorAll('.tile').forEach(b=>b.onclick=()=>mv(b));
+ $('#go').disabled=!ans.length;
+}
+$('#go').onclick=()=>{
+ const go=$('#go'),bar=$('#bar');
+ if(cur.k==='in'&&!done){q.shift();sol++;prog();return nxt()}
+ if(done){return hp<=0?fin(false):nxt()}
+ const ok=cur.k==='tl'?ans.map(i=>cur.t[i]).join('')===cur.a.replace(/ /g,''):cur.o[sel]===cur.a;
+ done=true;bar.className=ok?'ok':'bad';go.className='btn '+(ok?'g':'r');go.textContent='Продолжить';
+ $('#fbt').textContent=ok?['Верно!','Отлично!','Так держать!'][Math.random()*3|0]:'Неверно';
+ $('#fbs').textContent=ok?F(cur.w)+' — '+cur.w.r:'Правильный ответ: '+cur.a;
+ if(cur.k!=='tl')document.querySelectorAll('.opt').forEach((b,i)=>{b.classList.remove('sel');if(cur.o[i]===cur.a)b.classList.add('ok');else if(i===sel)b.classList.add('no')});
+ if(ok){sOk();q.shift();sol++;prog()}
+ else{sBad();hp--;mis++;hearts();cur.seed=rnd()*1e9|0;q.push(q.shift())}
+};
+$('#x').onclick=()=>ask('Выйти из урока? Прогресс урока будет потерян.','Выйти',home);
+function fin(win){
+ show('end');const acc=Math.max(0,Math.round(100*(1-mis/(tot+mis))));
+ if(win){
+  sWin();S.done[Li]=1;S.best[Li]=Math.max(S.best[Li]||0,acc);
+  const td=new Date(),y=new Date(td-864e5);
+  if(S.last!==td.toDateString()){S.streak=S.last===y.toDateString()?S.streak+1:1;S.last=td.toDateString()}
+  save();
+  $('#ee').textContent='🏆';$('#et').textContent='Урок пройден!';
+  $('#es').innerHTML=`<div class="st">Точность<b>${acc}%</b></div><div class="st">Серия<b>🔥 ${S.streak}</b></div>`;
+  $('#e1').textContent='Продолжить';$('#e1').onclick=home;
+ }else{
+  sBad();$('#ee').textContent='💔';$('#et').textContent='Сердца закончились';
+  $('#es').innerHTML=`<div class="st">Ошибок<b>${mis}</b></div>`;
+  $('#e1').textContent='Попробовать снова';$('#e1').onclick=()=>start(Li);
+ }
+}
+$('#e2').onclick=home;
+function welcome(){
+ show('welcome');
+ $('#wl').innerHTML=DIA.map(d=>`<button class="btn opt" data-d="${d}" style="text-align:center">${NM[d]}</button>`).join('');
+ document.querySelectorAll('#wl .opt').forEach(b=>b.onclick=()=>{S.dia=b.dataset.d;S.set=1;save();sOk();home()});
+}
+S.set?home():welcome();
+</script></body></html>
